@@ -13,11 +13,23 @@
       overflow-x: hidden;
     }
 
-    /* 背景漂浮腳印動畫 */
+    /* 頂部閱讀進度條 */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316, #fbbf24, #fb7185);
+      z-index: 60;
+      transition: width 0.1s ease-out;
+    }
+
+    /* 背景漂浮腳印與氣泡 */
     @keyframes floatPaw {
-      0% { transform: translateY(0px) rotate(0deg); opacity: 0.15; }
-      50% { transform: translateY(-28px) rotate(18deg); opacity: 0.32; }
-      100% { transform: translateY(0px) rotate(0deg); opacity: 0.15; }
+      0% { transform: translateY(0px) rotate(0deg); opacity: 0.14; }
+      50% { transform: translateY(-30px) rotate(20deg); opacity: 0.3; }
+      100% { transform: translateY(0px) rotate(0deg); opacity: 0.14; }
     }
     .paw-float {
       position: fixed;
@@ -26,14 +38,53 @@
       animation: floatPaw 5.5s ease-in-out infinite;
     }
 
-    /* 活潑彈跳進場動畫 */
+    @keyframes riseBubble {
+      0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
+      20% { opacity: 0.22; }
+      80% { opacity: 0.18; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+    .bubble {
+      position: fixed;
+      bottom: -40px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle at 30% 30%, #fed7aa, #fdba74);
+      animation: riseBubble linear infinite;
+    }
+
+    /* 點擊噴發小圖示特效 */
+    @keyframes burstOut {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.3) rotate(var(--rot)); opacity: 0; }
+    }
+    .click-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-size: 1.25rem;
+      animation: burstOut 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 彈跳進場與捲動浮現 */
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.85) translateY(30px); }
       70% { transform: scale(1.03) translateY(-5px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-pop-in {
-      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: popIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px) scale(0.95);
+      transition: all 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     /* 持續輕微彈跳 */
@@ -65,13 +116,31 @@
       animation: pulseGlow 2.2s infinite;
     }
 
-    /* 卡片互動特效 */
+    /* 卡片互動與反光掃過效果 */
     .card-hover {
+      position: relative;
+      overflow: hidden;
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .card-hover::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+      transform: skewX(-20deg);
+      z-index: 10;
+      pointer-events: none;
+      transition: left 0.65s ease;
+    }
+    .card-hover:hover::before {
+      left: 140%;
     }
     .card-hover:hover {
       transform: translateY(-10px) scale(1.02);
-      box-shadow: 0 22px 35px -10px rgba(249, 115, 22, 0.3);
+      box-shadow: 0 22px 35px -10px rgba(249, 115, 22, 0.32);
     }
     .card-hover:active {
       transform: scale(0.97);
@@ -79,24 +148,31 @@
 
     /* 導覽列搖擺小圖示 */
     @keyframes wiggle {
-      0%, 100% { transform: rotate(-8deg); }
-      50% { transform: rotate(8deg); }
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(10deg); }
     }
     .animate-wiggle {
       display: inline-block;
-      animation: wiggle 1.6s ease-in-out infinite;
+      animation: wiggle 1.5s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="bg-amber-50 text-stone-800 min-h-screen flex flex-col relative">
 
-  <!-- 背景飄浮腳印裝飾 -->
+  <!-- 頂部閱讀進度條 -->
+  <div id="scroll-progress"></div>
+
+  <!-- 背景飄浮腳印與泡泡裝飾 -->
   <div class="paw-float text-5xl top-24 left-6">🐾</div>
   <div class="paw-float text-4xl top-1/3 right-8" style="animation-delay: 1.5s;">🐾</div>
   <div class="paw-float text-6xl bottom-1/4 left-10" style="animation-delay: 3s;">🐾</div>
   <div class="paw-float text-4xl bottom-16 right-12" style="animation-delay: 4.2s;">🐾</div>
+  <div class="bubble w-12 h-12 left-[10%]" style="animation-duration: 14s;"></div>
+  <div class="bubble w-8 h-8 left-[35%]" style="animation-duration: 11s; animation-delay: 3s;"></div>
+  <div class="bubble w-16 h-16 left-[70%]" style="animation-duration: 18s; animation-delay: 1s;"></div>
+  <div class="bubble w-10 h-10 left-[88%]" style="animation-duration: 13s; animation-delay: 5s;"></div>
 
-  <!-- 導覽列（真實錨點超連結，都在同一個網址內） -->
+  <!-- 導覽列（真實錨點超連結） -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-orange-100 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <a href="#home" onclick="showSection('home')" class="flex items-center gap-2 text-xl font-bold text-orange-600 hover:scale-105 transition">
@@ -116,7 +192,6 @@
 
     <!-- 首頁區塊 -->
     <section id="home" class="page-section">
-      <!-- 流動漸層橫幅 -->
       <div class="bg-gradient-to-br from-orange-500 via-amber-400 to-rose-400 animate-gradient text-white py-16 px-4 shadow-md">
         <div class="max-w-5xl mx-auto text-center animate-pop-in">
           <span class="inline-block bg-white/25 backdrop-blur px-4 py-1.5 rounded-full text-sm font-bold mb-4 animate-gentle-bounce">
@@ -125,8 +200,8 @@
           <h1 class="text-3xl sm:text-5xl font-bold mb-4 drop-shadow">
             給牠一個溫暖的家，讓愛延續
           </h1>
-          <p class="text-white/95 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-            目前有 10 隻活潑可愛的小狗與 10 隻溫柔療癒的小貓正在等待屬於牠們的家人，快來看看哪位毛小孩與你有緣吧！
+          <p class="text-white/95 text-base sm:text-lg max-w-2xl mx-auto mb-6">
+            目前有 <span class="font-bold text-2xl text-yellow-100 counter" data-target="10">0</span> 隻活潑可愛的小狗與 <span class="font-bold text-2xl text-yellow-100 counter" data-target="10">0</span> 隻溫柔療癒的小貓正在等待屬於牠們的家人，快來看看哪位毛小孩與你有緣吧！
           </p>
           <a href="#pets-list" class="inline-block bg-white text-orange-600 font-bold px-8 py-3.5 rounded-full shadow-xl hover:scale-110 active:scale-95 transition btn-glow">
             立即瀏覽毛小孩 ↓
@@ -136,7 +211,7 @@
 
       <!-- 篩選與搜尋區 -->
       <div id="pets-list" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 reveal">
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-5 py-2.5 rounded-full font-bold bg-orange-500 text-white shadow-md transition hover:scale-105 active:scale-95">
               全部 (20)
@@ -161,7 +236,6 @@
           </div>
         </div>
 
-        <!-- 毛小孩卡片網格 -->
         <div id="pet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         <p id="empty-msg" class="hidden text-center text-stone-500 py-12 text-lg animate-pop-in">
           找不到符合條件的毛小孩，試試看其他關鍵字吧！
@@ -170,7 +244,7 @@
 
       <!-- 認養前準備清單 -->
       <div class="bg-orange-100/70 py-14 px-4">
-        <div class="max-w-5xl mx-auto">
+        <div class="max-w-5xl mx-auto reveal">
           <div class="text-center mb-8">
             <h2 class="text-2xl sm:text-3xl font-bold text-orange-700">認養前準備自我評估清單</h2>
             <p class="text-stone-600 mt-2">在帶毛小孩回家之前，先勾選看看自己和居家環境準備好了嗎？</p>
@@ -286,7 +360,7 @@
 
   </main>
 
-  <!-- 頁尾聯絡資訊 -->
+  <!-- 頁尾 -->
   <footer class="bg-stone-800 text-stone-200 py-10 px-4 mt-12 relative z-10">
     <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
       <div>
@@ -310,7 +384,7 @@
     </div>
   </footer>
 
-  <!-- 彈出聯絡資訊卡 Modal -->
+  <!-- 彈窗 -->
   <div id="adopt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-pop-in relative">
       <button onclick="closeModal()" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700 text-2xl leading-none hover:rotate-90 transition">&times;</button>
@@ -359,13 +433,64 @@
 
     let currentFilter = 'all';
 
+    // 點擊畫面噴出可愛小圖示特效
+    document.addEventListener('click', (e) => {
+      const icons = ['🐾', '🧡', '✨', '💛'];
+      for (let i = 0; i < 4; i++) {
+        const el = document.createElement('span');
+        el.className = 'click-particle';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = e.clientX + 'px';
+        el.style.top = e.clientY + 'px';
+        const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.6;
+        const dist = 35 + Math.random() * 35;
+        el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--ty', Math.sin(angle) * dist - 15 + 'px');
+        el.style.setProperty('--rot', (Math.random() * 90 - 45) + 'deg');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+      }
+    });
+
+    // 頂部閱讀進度條
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+    });
+
+    // 捲動浮現偵測
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    function observeReveals() {
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // 數字跳動動畫
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach(el => {
+        const target = +el.dataset.target;
+        let current = 0;
+        const timer = setInterval(() => {
+          current++;
+          el.textContent = current;
+          if (current >= target) clearInterval(timer);
+        }, 80);
+      });
+    }
+
     function setFilter(type) {
       currentFilter = type;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.className = 'filter-btn px-5 py-2.5 rounded-full font-bold bg-white text-stone-700 border border-orange-200 hover:bg-orange-100 transition hover:scale-105 active:scale-95';
       });
-      const active = document.getElementById('filter-' + type);
-      active.className = 'filter-btn px-5 py-2.5 rounded-full font-bold bg-orange-500 text-white shadow-md transition hover:scale-105 active:scale-95';
+      document.getElementById('filter-' + type).className = 'filter-btn px-5 py-2.5 rounded-full font-bold bg-orange-500 text-white shadow-md transition hover:scale-105 active:scale-95';
       renderPets();
     }
 
@@ -393,11 +518,11 @@
           : '<span class="bg-pink-100 text-pink-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">🐱 小貓</span>';
 
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-3xl overflow-hidden shadow-md border border-orange-100 flex flex-col card-hover animate-pop-in';
-        card.style.animationDelay = `${(idx % 8) * 0.06}s`;
+        card.className = 'bg-white rounded-3xl overflow-hidden shadow-md border border-orange-100 flex flex-col card-hover reveal';
+        card.style.transitionDelay = `${(idx % 4) * 70}ms`;
         card.innerHTML = `
-          <div class="relative h-48 overflow-hidden bg-orange-50">
-            <img src="${pet.img}" alt="${pet.name}" class="w-full h-full object-cover transition duration-500 hover:scale-110" />
+          <div class="relative h-56 overflow-hidden bg-orange-50 flex items-center justify-center p-2">
+            <img src="${pet.img}" alt="${pet.name}" class="w-full h-full object-contain transition duration-500 hover:scale-105" />
             <div class="absolute top-3 left-3">${badge}</div>
           </div>
           <div class="p-5 flex-1 flex flex-col">
@@ -415,6 +540,7 @@
         `;
         grid.appendChild(card);
       });
+      observeReveals();
     }
 
     function showSection(sectionId) {
@@ -445,7 +571,6 @@
       modal.classList.remove('flex');
     }
 
-    // 支援網址直接連到 #volunteer 或 #process
     function handleHash() {
       const hash = window.location.hash.replace('#', '');
       if (['home', 'volunteer', 'process'].includes(hash)) {
@@ -455,6 +580,7 @@
     window.addEventListener('hashchange', handleHash);
 
     renderPets();
+    animateCounters();
     handleHash();
   </script>
 </body>
